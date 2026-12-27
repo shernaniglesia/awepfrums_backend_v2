@@ -546,32 +546,51 @@ class ScheduleService {
 
         const [rows] = await pool.query(
             `SELECT
-        s.id AS schedule_id,
-        s.semester_id,
-        s.room_id,
-        r.room_name,
-        s.subject_id,
-        subj.subject_code,
-        subj.subject_description,
-        s.instructor_id,
-        CONCAT(u.first_name, ' ', u.last_name) AS instructor_name,
-        u.email AS instructor_email,
-        s.section_id,
-        ys.section_name,
-        s.start_time,
-        s.end_time,
-        s.delivery_mode,
-        GROUP_CONCAT(DISTINCT spd.day_of_week ORDER BY FIELD(spd.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')) AS days,
-        COUNT(spd.id) AS occurrences_count
-       FROM schedules s
-       LEFT JOIN schedule_per_day spd ON s.id = spd.schedule_id
-       LEFT JOIN rooms r ON s.room_id = r.id
-       LEFT JOIN subjects subj ON s.subject_id = subj.id
-       LEFT JOIN users u ON s.instructor_id = u.id
-       LEFT JOIN year_sections ys ON s.section_id = ys.id
-       WHERE s.room_id = ? AND s.semester_id = ?
-       GROUP BY s.id
-       ORDER BY s.start_time ASC`,
+              s.id AS schedule_id,
+              s.semester_id,
+              s.room_id,
+              r.room_name,
+              s.subject_id,
+              subj.subject_code,
+              subj.subject_description,
+              s.instructor_id,
+              CONCAT(u.first_name, ' ', u.last_name) AS instructor_name,
+              u.email AS instructor_email,
+              s.section_id,
+              ys.section_name,
+              s.start_time,
+              s.end_time,
+              s.delivery_mode,
+              GROUP_CONCAT(
+                DISTINCT spd.day_of_week
+                ORDER BY FIELD(spd.day_of_week, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')
+              ) AS days,
+              COUNT(spd.id) AS occurrences_count
+            FROM schedules s
+            LEFT JOIN schedule_per_day spd ON s.id = spd.schedule_id
+            LEFT JOIN rooms r ON s.room_id = r.id
+            LEFT JOIN subjects subj ON s.subject_id = subj.id
+            LEFT JOIN users u ON s.instructor_id = u.id
+            LEFT JOIN year_sections ys ON s.section_id = ys.id
+            WHERE s.room_id = ? AND s.semester_id = ?
+            GROUP BY
+              s.id,
+              s.semester_id,
+              s.room_id,
+              r.room_name,
+              s.subject_id,
+              subj.subject_code,
+              subj.subject_description,
+              s.instructor_id,
+              u.first_name,
+              u.last_name,
+              u.email,
+              s.section_id,
+              ys.section_name,
+              s.start_time,
+              s.end_time,
+              s.delivery_mode
+            ORDER BY s.start_time ASC`,
             [Number(roomId), Number(targetSemId)]
         );
 
